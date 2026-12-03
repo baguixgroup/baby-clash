@@ -12,10 +12,18 @@ inside this project. There are no third-party assets and no licensing to worry a
 
 ## Download
 
-- **Android phones and tablets**: [test build 8981f2a](https://github.com/baguixgroup/baby-clash/releases/tag/android-8981f2a).
-  Download the APK on the device and open it. Android 8+ on 64-bit ARM; debug-signed test build. Newer builds appear
-  on the [releases page](https://github.com/baguixgroup/baby-clash/releases).
-- **Windows and Raspberry Pi**: see [Installers/README.md](Installers/README.md).
+The latest test build is [release-fd5920e](https://github.com/baguixgroup/baby-clash/releases/tag/release-fd5920e),
+with install steps for each platform:
+
+- **Android phones and tablets**: `BabyClash-fd5920e-Android.apk`. Download it on the device and open it.
+  Android 8+ on 64-bit ARM; debug-signed.
+- **Windows 10 or 11 (64-bit)**: `BabyClash-fd5920e-Setup.exe`. Unsigned, so SmartScreen asks first
+  (**More info → Run anyway**).
+- **Mac (Intel and Apple Silicon)**: `BabyClash-fd5920e-macOS.zip`. Not notarized, so allow it once in
+  **System Settings → Privacy & Security → Open Anyway**.
+- **Raspberry Pi**: the older 9036c1b package in [Installers/README.md](Installers/README.md).
+
+Newer builds appear on the [releases page](https://github.com/baguixgroup/baby-clash/releases).
 
 The repository is private, so downloads need access to it.
 
