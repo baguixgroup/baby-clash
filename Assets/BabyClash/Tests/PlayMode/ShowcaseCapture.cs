@@ -24,8 +24,7 @@ namespace BabyClash.Tests
         string folder;
         Camera camera;
 
-        [UnityTest]
-        public IEnumerator PlayAndCapture()
+        IEnumerator LoadArena()
         {
             folder = ShotFolder();
             Directory.CreateDirectory(folder);
@@ -45,6 +44,64 @@ namespace BabyClash.Tests
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
             }
+        }
+
+        /// <summary>Tiny Tots: the crawl from the side and front, and a toy picked up from further away.</summary>
+        [UnityTest]
+        public IEnumerator TinyTotsCapture()
+        {
+            yield return LoadArena();
+            var round = Object.FindAnyObjectByType<RoundManager>();
+            Click("TinyTots");
+            foreach (BabyInputHandler input in Object.FindObjectsByType<BabyInputHandler>())
+                input.enabled = false;
+            yield return WaitForPhase(round, RoundPhase.Playing, 10f);
+            BabyController baby = round.Babies[0];
+            Assert.IsTrue(baby.Crawling, "Tiny Tots babies crawl");
+
+            yield return new WaitForSeconds(0.6f);
+            CaptureSide(baby, "10_tots_crawl_still");
+            baby.SetMoveInput(Vector2.right);
+            yield return new WaitForSeconds(0.6f);
+            for (int i = 0; i < 4; i++)
+            {
+                CaptureSide(baby, $"11_tots_crawl_{i}");
+                yield return new WaitForSeconds(0.16f);
+            }
+            CaptureCloseup(baby, "12_tots_crawl_front");
+            Capture("13_tots_wide");
+            Vector3 velocity = baby.GetComponent<Rigidbody>().linearVelocity;
+            Debug.Log($"[Showcase] Tiny Tots crawl speed {new Vector2(velocity.x, velocity.z).magnitude:0.00} m/s");
+
+            // A toy about 1.8 m ahead: out of normal reach, so only the toddler reach grabs it.
+            baby.SetMoveInput(Vector2.zero);
+            yield return new WaitForSeconds(0.4f);
+            ToySpawner spawner = round.Toys;
+            Toy toy = null;
+            foreach (Toy candidate in spawner.Pool)
+            {
+                if (!candidate.gameObject.activeSelf)
+                {
+                    toy = candidate;
+                    break;
+                }
+            }
+            if (toy != null && !baby.Hands.IsHolding)
+            {
+                spawner.SpawnAt(toy, baby.transform.position + baby.transform.forward * 1.8f);
+                float end = Time.time + 3f;
+                while (!baby.Hands.IsHolding && Time.time < end)
+                    yield return null;
+                Assert.IsTrue(baby.Hands.IsHolding, "the toddler grabbed the toy 1.8 m away by itself");
+                yield return new WaitForSeconds(0.5f);
+                CaptureCloseup(baby, "14_tots_holding");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PlayAndCapture()
+        {
+            yield return LoadArena();
             var round = Object.FindAnyObjectByType<RoundManager>();
 
             yield return new WaitForSeconds(4f);
@@ -165,6 +222,20 @@ namespace BabyClash.Tests
             Quaternion savedRotation = camera.transform.rotation;
             Vector3 target = baby.transform.position + Vector3.up * 0.8f;
             Vector3 view = baby.transform.forward * 2.6f + Vector3.up * 1.3f + baby.transform.right * 0.9f;
+            camera.transform.SetPositionAndRotation(target + view, Quaternion.LookRotation(-view));
+            Capture(name);
+            camera.transform.SetPositionAndRotation(saved, savedRotation);
+            rig.enabled = true;
+        }
+
+        void CaptureSide(BabyController baby, string name)
+        {
+            var rig = camera.GetComponent<ArenaCamera>();
+            rig.enabled = false;
+            Vector3 saved = camera.transform.position;
+            Quaternion savedRotation = camera.transform.rotation;
+            Vector3 target = baby.transform.position + Vector3.up * 0.35f;
+            Vector3 view = baby.transform.right * 2.2f + Vector3.up * 0.35f;
             camera.transform.SetPositionAndRotation(target + view, Quaternion.LookRotation(-view));
             Capture(name);
             camera.transform.SetPositionAndRotation(saved, savedRotation);

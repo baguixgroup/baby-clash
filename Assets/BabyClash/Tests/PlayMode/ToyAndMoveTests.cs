@@ -111,6 +111,24 @@ namespace BabyClash.Tests
         }
 
         [UnityTest]
+        public IEnumerator CrawlingToddlerIsSlow_AndReachesFurther()
+        {
+            yield return Duel(6f);
+            yield return DropToyAt(babies[0].transform.position + Vector3.forward * 2f);
+
+            Assert.IsFalse(babies[0].TryPickUp(), "2 m is out of normal reach");
+            babies[0].ReachScale = 2f;
+            Assert.IsTrue(babies[0].TryPickUp(), "toddlers reach twice as far");
+
+            babies[0].Crawling = true;
+            babies[0].SetMoveInput(Vector2.right);
+            yield return new WaitForSeconds(1f);
+            Vector3 velocity = babies[0].GetComponent<Rigidbody>().linearVelocity;
+            float speed = new Vector2(velocity.x, velocity.z).magnitude;
+            Assert.AreEqual(arena.Baby.moveSpeed * BabyController.CrawlSpeed, speed, 0.2f, "crawls at crawl speed");
+        }
+
+        [UnityTest]
         public IEnumerator DiaperlessBabyGrabsTheDiaperBeforeATossedToy()
         {
             yield return Duel(20f);

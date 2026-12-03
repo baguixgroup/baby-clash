@@ -110,6 +110,15 @@ namespace BabyClash
         /// <summary>Scales throw speed and impact (power-ups, the boss). 1 = normal.</summary>
         public float ThrowPower { get; set; } = 1f;
 
+        /// <summary>Top speed while crawling, relative to walking.</summary>
+        public const float CrawlSpeed = 0.4f;
+
+        /// <summary>Toddler mode: the baby crawls on all fours at <see cref="CrawlSpeed"/>.</summary>
+        public bool Crawling { get; set; }
+
+        /// <summary>Scales how far the baby reaches to pick things up (toddlers reach further). 1 = normal.</summary>
+        public float ReachScale { get; set; } = 1f;
+
         /// <summary>Toddler mode: aim assist covers every direction.</summary>
         public bool FullAimAssist { get; set; }
 
@@ -262,7 +271,8 @@ namespace BabyClash
                 mode = MovementMode.Free;
             else
                 mode = MovementMode.Sliding;
-            float speed = SpeedScale * BoostScale * (Status.Activity == BabyActivity.Throwing ? config.throwingMoveMultiplier : 1f);
+            float speed = SpeedScale * BoostScale * (Crawling ? CrawlSpeed : 1f) *
+                (Status.Activity == BabyActivity.Throwing ? config.throwingMoveMultiplier : 1f);
             movement.SetMode(mode, speed);
         }
 
@@ -314,7 +324,7 @@ namespace BabyClash
                 return false;
 
             Vector3 center = diapers.Socket.position;
-            int count = Physics.OverlapSphereNonAlloc(center, config.pickupRadius, reachBuffer,
+            int count = Physics.OverlapSphereNonAlloc(center, config.pickupRadius * ReachScale, reachBuffer,
                 Physics.AllLayers, QueryTriggerInteraction.Collide);
 
             Diaper nearestDiaper = null;

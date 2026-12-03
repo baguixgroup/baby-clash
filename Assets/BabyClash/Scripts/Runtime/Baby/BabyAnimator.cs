@@ -56,6 +56,15 @@ namespace BabyClash
         [SerializeField] float runLean = 10f;
         [SerializeField] float poseSharpness = 16f;
 
+        [Header("Crawl (toddler mode)")]
+        [SerializeField] float crawlCyclesPerSecond = 1.6f;
+        [Tooltip("Forward tilt of the body on all fours (degrees).")]
+        [SerializeField] float crawlLean = 60f;
+        [Tooltip("How far the hips drop on all fours (m).")]
+        [SerializeField] float crawlHipsDrop = 0.19f;
+        [SerializeField] float crawlArmSwing = 22f;
+        [SerializeField] float crawlLegSwing = 16f;
+
         [Header("Squash & stretch")]
         [SerializeField] float springStiffness = 240f;
         [SerializeField] float springDamping = 15f;
@@ -63,6 +72,7 @@ namespace BabyClash
         MaterialPropertyBlock block;
         Vector3 hipsRest;
         float walkPhase;
+        float crawlPhase;
         float throwTimer;
         bool throwWasToy;
         float pickupTimer;
@@ -205,6 +215,27 @@ namespace BabyClash
                 chestEuler.x -= 4f;
             }
 
+            // Toddlers crawl on all fours, opposite arm and leg together. They stand up to carry a toy overhead,
+            // and sit up to giggle or cheer.
+            bool crawling = baby.Crawling && !baby.Hands.IsHolding && !celebrating && !baby.IsGiggling &&
+                            (activity == BabyActivity.Ready || activity == BabyActivity.Throwing);
+            if (crawling)
+            {
+                float pace = Mathf.Clamp01(baby.Movement.NormalizedSpeed / BabyController.CrawlSpeed);
+                crawlPhase += dt * crawlCyclesPerSecond * Mathf.PI * 2f * pace;
+                float c = Mathf.Sin(crawlPhase) * pace;
+                hipsOffset = new Vector3(0f, -crawlHipsDrop + Mathf.Abs(Mathf.Sin(crawlPhase)) * 0.015f * pace, 0f);
+                hipsEuler = new Vector3(crawlLean, 0f, c * 6f);
+                chestEuler = new Vector3(0f, c * 8f, -c * 4f);
+                // Look ahead, glancing around when stopped.
+                headEuler = new Vector3(-crawlLean + 12f, Mathf.Sin(t * 0.8f) * 10f * (1f - pace), 0f);
+                // Arms reach straight down to the floor; legs trail behind.
+                armLeftEuler = new Vector3(-crawlLean + c * crawlArmSwing, 0f, -4f);
+                armRightEuler = new Vector3(-crawlLean - c * crawlArmSwing, 0f, 4f);
+                legLeftEuler = new Vector3(-2f - c * crawlLegSwing, 0f, -6f);
+                legRightEuler = new Vector3(-2f + c * crawlLegSwing, 0f, 6f);
+            }
+
             if (throwTimer > 0f)
             {
                 float u = 1f - throwTimer / ThrowDuration;
@@ -235,8 +266,9 @@ namespace BabyClash
             if (pickupTimer > 0f)
             {
                 float w = Mathf.Sin(Mathf.PI * (1f - pickupTimer / PickupDuration));
-                hipsOffset.y -= 0.12f * w;
-                hipsEuler.x += 30f * w;
+                // Already low on all fours: just a small dip.
+                hipsOffset.y -= (crawling ? 0.02f : 0.12f) * w;
+                hipsEuler.x += (crawling ? 6f : 30f) * w;
                 headEuler.x += 12f * w;
                 armLeftEuler = Vector3.Lerp(armLeftEuler, new Vector3(-55f, 0f, 8f), w);
                 armRightEuler = Vector3.Lerp(armRightEuler, new Vector3(-55f, 0f, -8f), w);

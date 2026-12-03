@@ -372,6 +372,9 @@ namespace BabyClash
                 baby.Team = teams ? sides[i] : -1;
                 baby.GigglesInsteadOfCrying = setup.IsToddler;
                 baby.FullAimAssist = setup.IsToddler;
+                // Toddlers crawl slowly and grab anything nearby.
+                baby.Crawling = setup.IsToddler;
+                baby.ReachScale = setup.IsToddler ? 2f : 1f;
                 // Survival: the player is sturdier and the horde goes down fast. Toddlers giggle after a couple of hits.
                 bool horde = setup.Mode == GameMode.Survival && sides[i] == 1;
                 baby.CryTakenScale = boss ? 0.6f : setup.IsToddler ? 13f : horde ? 2.6f : setup.Mode == GameMode.Survival ? 0.7f : 1f;

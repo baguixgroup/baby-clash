@@ -46,7 +46,7 @@ namespace BabyClash
             {
                 case GameMode.KingOfTheBottle: return "Stand alone in the ring under the bottle. First to 20 points!";
                 case GameMode.Survival: return "Wave after wave of cranky babies. How long can you last?";
-                case GameMode.TinyTots: return "For little ones: everyone giggles, nobody loses.";
+                case GameMode.TinyTots: return "For little ones: crawl, grab toys, giggle. Nobody loses.";
                 default: return "Make the others cry. Last calm baby wins the round, first to two rounds wins.";
             }
         }

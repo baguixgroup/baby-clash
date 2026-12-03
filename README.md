@@ -74,8 +74,9 @@ into the other baby you **shove** them: a little Cry, a big push, and their toy 
 - **Party**: 2-4 babies, any mix of players and CPUs, any room, power-ups on/off, 2v2 teams with 4 babies. Modes:
   Clash / Brawl (last calm side wins), King of the Bottle (hold the ring, first to 20), Survival (endless waves),
   Tiny Tots.
-- **Tiny Tots** (toddlers): hits make babies giggle, nobody loses, pickups are automatic, aiming is automatic, the CPU
-  is gentle, and a lone player can press any key (or tap anywhere) to throw.
+- **Tiny Tots** (toddlers): babies crawl on all fours at 40% speed, hits make them giggle, nobody loses, pickups are
+  automatic with double the reach, aiming is automatic, the CPU is gentle, and a lone player can press any key (or tap
+  anywhere) to throw.
 - **Rooms**: Nursery; Kitchen (sticky jam); Bath (slippery); Backyard (sandpits, sprinkler); Daycare (robot vacuum).
 - **Power-ups**: Pacifier (absorbs 2 hits), Sippy Cup (speed), Lollipop (mega throws), Bubble Wand (traps the nearest
   rival), Teddy (calms your Cry Meter).
